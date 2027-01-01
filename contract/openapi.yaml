@@ -1,0 +1,1579 @@
+openapi: 3.1.0
+info:
+  title: StayPilot Front Desk
+  version: 0.1.0
+  description: Local demonstration only. Use a separate cookie jar per user. Read GET /session to obtain
+    a CSRF token before login. After login use the replacement token for every mutation. Amounts are
+    USD cents, dates are property-local days and departure is exclusive. Writes with side effects
+    require the same Idempotency-Key for each retry of a logical command. Live payments are
+    unsupported.
+servers:
+  - url: /api/v1
+security:
+  - session: []
+paths:
+  /session:
+    get:
+      operationId: readSession
+      summary: Read session, demo choices and CSRF token
+      tags:
+        - session
+      security: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        default:
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: startSession
+      summary: Sign in and replace the session token
+      tags:
+        - session
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/CSRF"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Login"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        default:
+          $ref: "#/components/responses/Problem"
+    delete:
+      operationId: endSession
+      summary: Revoke current login
+      tags:
+        - session
+      parameters:
+        - $ref: "#/components/parameters/CSRF"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Empty"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        default:
+          $ref: "#/components/responses/Problem"
+  /rooms:
+    get:
+      operationId: listRooms
+      summary: List the property inventory
+      tags:
+        - rooms
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rooms:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Room"
+                required:
+                  - rooms
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: createRoom
+      summary: Add a space as a manager
+      tags:
+        - rooms
+      parameters:
+        - $ref: "#/components/parameters/CSRF"
+        - $ref: "#/components/parameters/Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewRoom"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  room:
+                    $ref: "#/components/schemas/Room"
+                required:
+                  - room
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /rooms/{id}:
+    patch:
+      operationId: editRoom
+      summary: Edit capacity, availability and base price as a manager
+      tags:
+        - rooms
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/CSRF"
+        - $ref: "#/components/parameters/Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EditRoom"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  room:
+                    $ref: "#/components/schemas/Room"
+                required:
+                  - room
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /guests:
+    get:
+      operationId: listGuests
+      summary: List property guests
+      tags:
+        - guests
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  guests:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Guest"
+                required:
+                  - guests
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: createGuest
+      summary: Create a guest with a synthetic email in demo mode
+      tags:
+        - guests
+      parameters:
+        - $ref: "#/components/parameters/CSRF"
+        - $ref: "#/components/parameters/Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewGuest"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  guest:
+                    $ref: "#/components/schemas/Guest"
+                required:
+                  - guest
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /availability:
+    get:
+      operationId: checkAvailability
+      summary: Find available spaces for 1 to 30 nights
+      tags:
+        - availability
+      parameters:
+        - name: check_in
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: check_out
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: party_size
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 24
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  available:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        room:
+                          $ref: "#/components/schemas/Room"
+                        quote:
+                          $ref: "#/components/schemas/Quote"
+                      required:
+                        - room
+                        - quote
+                      additionalProperties: false
+                required:
+                  - available
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /quotes:
+    post:
+      operationId: quoteStay
+      summary: Quote a specific space without reserving it
+      tags:
+        - quotes
+      parameters:
+        - $ref: "#/components/parameters/CSRF"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quote:
+                    $ref: "#/components/schemas/Quote"
+                  available:
+                    type: boolean
+                required:
+                  - quote
+                  - available
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /bookings:
+    get:
+      operationId: listBookings
+      summary: Find all bookings overlapping a date window of at most 366 days
+      tags:
+        - bookings
+      description: The outstanding hold count and deposit amount cover the entire property.
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bookings:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Booking"
+                  today:
+                    type: string
+                    format: date
+                  now:
+                    type: string
+                    format: date-time
+                  holds:
+                    type: object
+                    properties:
+                      count:
+                        type: integer
+                        minimum: 0
+                      amount_cents:
+                        type: integer
+                        minimum: 0
+                    required:
+                      - count
+                      - amount_cents
+                    additionalProperties: false
+                required:
+                  - bookings
+                  - today
+                  - now
+                  - holds
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: holdSpace
+      summary: Hold a space for fifteen minutes
+      tags:
+        - bookings
+      description: Availability is enforced at commit time. The optional expected_total_cents rejects stale
+        quotes with HTTP 409.
+      parameters:
+        - $ref: "#/components/parameters/CSRF"
+        - $ref: "#/components/parameters/Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewBooking"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booking:
+                    $ref: "#/components/schemas/BookingDetail"
+                required:
+                  - booking
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /bookings/{id}:
+    get:
+      operationId: getBooking
+      summary: Read booking and payments
+      tags:
+        - bookings
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booking:
+                    $ref: "#/components/schemas/BookingDetail"
+                required:
+                  - booking
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /bookings/{id}/cancel:
+    post:
+      operationId: cancelBooking
+      summary: Release the unit before check-in. Refunds are separate.
+      tags:
+        - bookings
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/CSRF"
+        - $ref: "#/components/parameters/Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Empty"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booking:
+                    $ref: "#/components/schemas/BookingDetail"
+                required:
+                  - booking
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /bookings/{id}/check_in:
+    post:
+      operationId: checkIn
+      summary: Admit a confirmed guest during their stay
+      tags:
+        - bookings
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/CSRF"
+        - $ref: "#/components/parameters/Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Empty"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booking:
+                    $ref: "#/components/schemas/BookingDetail"
+                required:
+                  - booking
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /bookings/{id}/check_out:
+    post:
+      operationId: checkOut
+      summary: Complete a settled stay after check-in
+      tags:
+        - bookings
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/CSRF"
+        - $ref: "#/components/parameters/Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Empty"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  booking:
+                    $ref: "#/components/schemas/BookingDetail"
+                required:
+                  - booking
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /bookings/{id}/deposits:
+    post:
+      operationId: collectDeposit
+      summary: Collect the rounded 30% deposit
+      tags:
+        - bookings
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/CSRF"
+        - $ref: "#/components/parameters/Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Empty"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentResult"
+        default:
+          $ref: "#/components/responses/Problem"
+  /bookings/{id}/balances:
+    post:
+      operationId: collectBalance
+      summary: Collect the remaining balance
+      tags:
+        - bookings
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/CSRF"
+        - $ref: "#/components/parameters/Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Empty"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentResult"
+        default:
+          $ref: "#/components/responses/Problem"
+  /bookings/{id}/receipt:
+    get:
+      operationId: printReceipt
+      summary: Read a non-fiscal demo receipt
+      tags:
+        - bookings
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  receipt:
+                    type: object
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                          - DEMO
+                      property:
+                        type: string
+                      booking:
+                        $ref: "#/components/schemas/BookingDetail"
+                      notice:
+                        type: string
+                    required:
+                      - type
+                      - property
+                      - booking
+                      - notice
+                    additionalProperties: false
+                required:
+                  - receipt
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /payments:
+    get:
+      operationId: listPayments
+      summary: List payment records and associated refunds
+      tags:
+        - payments
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  payments:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/LedgerEntry"
+                required:
+                  - payments
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /payments/{id}/refunds:
+    post:
+      operationId: refundPayment
+      summary: Issue one full refund as manager for a released booking
+      tags:
+        - payments
+      parameters:
+        - $ref: "#/components/parameters/Id"
+        - $ref: "#/components/parameters/CSRF"
+        - $ref: "#/components/parameters/Key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Empty"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  refund:
+                    $ref: "#/components/schemas/Refund"
+                required:
+                  - refund
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /activity:
+    get:
+      operationId: recentActivity
+      summary: List 200 recent audit events as manager
+      tags:
+        - activity
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activity:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Activity"
+                required:
+                  - activity
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+  /webhooks/stripe:
+    post:
+      operationId: stripeEvent
+      summary: Verify a test-mode event. Disabled with HTTP 404 by default.
+      tags:
+        - webhooks
+      security:
+        - signature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+                - type
+                - livemode
+                - object
+                - data
+              properties:
+                id:
+                  type: string
+                type:
+                  type: string
+                object:
+                  type: string
+                  enum:
+                    - event
+                livemode:
+                  type: boolean
+                  const: false
+                data:
+                  type: object
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  state:
+                    type: string
+                    enum:
+                      - processed
+                      - ignored
+                      - rejected
+                required:
+                  - state
+                additionalProperties: false
+        default:
+          $ref: "#/components/responses/Problem"
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: _staypilot
+      description: Encrypted Rails cookie linking to a revocable database session.
+    signature:
+      type: apiKey
+      in: header
+      name: Stripe-Signature
+      description: Signature of the exact bytes of a v1 Stripe event in a sandbox only.
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CSRF:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema:
+        type: string
+    Key:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        pattern: ^[a-zA-Z0-9:._-]{8,100}$
+      description: Reuse only for retries with identical actor, route and JSON. A new operation must have a
+        new key.
+  schemas:
+    Session:
+      type: object
+      properties:
+        actor:
+          anyOf:
+            - type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                role:
+                  type: string
+                  enum:
+                    - desk
+                    - manager
+              required:
+                - id
+                - name
+                - role
+              additionalProperties: false
+            - type: "null"
+        property:
+          anyOf:
+            - type: object
+              properties:
+                name:
+                  type: string
+                code:
+                  type: string
+                time_zone:
+                  type: string
+                today:
+                  type: string
+                  format: date
+                currency:
+                  type: string
+                  enum:
+                    - USD
+              required:
+                - name
+                - code
+                - time_zone
+                - today
+                - currency
+              additionalProperties: false
+            - type: "null"
+        demo_accounts:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              role:
+                type: string
+                enum:
+                  - desk
+                  - manager
+              property:
+                type: string
+            required:
+              - id
+              - name
+              - role
+              - property
+            additionalProperties: false
+        csrf:
+          type: string
+        now:
+          type: string
+          format: date-time
+        billing_mode:
+          type: string
+          enum:
+            - simulator
+            - stripe_test
+        hold_minutes:
+          type: integer
+          minimum: 1
+      required:
+        - actor
+        - property
+        - demo_accounts
+        - csrf
+        - now
+        - billing_mode
+        - hold_minutes
+      additionalProperties: false
+    Login:
+      oneOf:
+        - type: object
+          properties:
+            demo_id:
+              type: string
+              format: uuid
+          required:
+            - demo_id
+          additionalProperties: false
+        - type: object
+          properties:
+            email:
+              type: string
+              format: email
+            password:
+              type: string
+              minLength: 1
+              maxLength: 72
+              writeOnly: true
+            property_code:
+              type: string
+          required:
+            - email
+            - password
+            - property_code
+          additionalProperties: false
+    Room:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 24
+        nightly_cents:
+          type: integer
+          minimum: 100
+          maximum: 10000000
+        code:
+          type: string
+          minLength: 1
+          maxLength: 16
+        kind:
+          type: string
+          enum:
+            - room
+            - cabin
+            - pitch
+        active:
+          type: boolean
+      required:
+        - id
+        - name
+        - capacity
+        - nightly_cents
+        - code
+        - kind
+        - active
+      additionalProperties: false
+    NewRoom:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 24
+        nightly_cents:
+          type: integer
+          minimum: 100
+          maximum: 10000000
+        code:
+          type: string
+          minLength: 1
+          maxLength: 16
+        kind:
+          type: string
+          enum:
+            - room
+            - cabin
+            - pitch
+      required:
+        - name
+        - capacity
+        - nightly_cents
+        - code
+        - kind
+      additionalProperties: false
+    EditRoom:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 24
+        nightly_cents:
+          type: integer
+          minimum: 100
+          maximum: 10000000
+        active:
+          type: boolean
+      required:
+        - name
+        - capacity
+        - nightly_cents
+      additionalProperties: false
+    Guest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 90
+        email:
+          type: string
+          minLength: 1
+          maxLength: 200
+          format: email
+      required:
+        - id
+        - name
+        - email
+      additionalProperties: false
+    NewGuest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 90
+        email:
+          type: string
+          minLength: 1
+          maxLength: 200
+          format: email
+      required:
+        - name
+        - email
+      additionalProperties: false
+    QuoteRequest:
+      type: object
+      properties:
+        room_id:
+          type: string
+          format: uuid
+        check_in:
+          type: string
+          format: date
+        check_out:
+          type: string
+          format: date
+        party_size:
+          type: integer
+          minimum: 1
+          maximum: 24
+      required:
+        - room_id
+        - check_in
+        - check_out
+        - party_size
+      additionalProperties: false
+    NewBooking:
+      type: object
+      properties:
+        check_in:
+          type: string
+          format: date
+        check_out:
+          type: string
+          format: date
+        party_size:
+          type: integer
+          minimum: 1
+          maximum: 24
+        room_id:
+          type: string
+          format: uuid
+        guest_id:
+          type: string
+          format: uuid
+        expected_total_cents:
+          type: integer
+          minimum: 0
+      required:
+        - check_in
+        - check_out
+        - party_size
+        - room_id
+        - guest_id
+      additionalProperties: false
+    Quote:
+      type: object
+      properties:
+        check_in:
+          type: string
+          format: date
+        check_out:
+          type: string
+          format: date
+        party_size:
+          type: integer
+          minimum: 1
+          maximum: 24
+        total_cents:
+          type: integer
+          minimum: 0
+        deposit_cents:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          enum:
+            - USD
+        nights:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+              amount_cents:
+                type: integer
+                minimum: 0
+            required:
+              - date
+              - amount_cents
+            additionalProperties: false
+      required:
+        - check_in
+        - check_out
+        - party_size
+        - total_cents
+        - deposit_cents
+        - currency
+        - nights
+      additionalProperties: false
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        check_in:
+          type: string
+          format: date
+        check_out:
+          type: string
+          format: date
+        party_size:
+          type: integer
+          minimum: 1
+          maximum: 24
+        total_cents:
+          type: integer
+          minimum: 0
+        deposit_cents:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          enum:
+            - USD
+        room_id:
+          type: string
+          format: uuid
+        guest_id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        status:
+          type: string
+          enum:
+            - held
+            - confirmed
+            - expired
+            - cancelled
+        expires_at:
+          type: string
+          format: date-time
+        arrived_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        departed_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        created_at:
+          type: string
+          format: date-time
+        room_name:
+          type: string
+        room_code:
+          type: string
+        guest_name:
+          type: string
+        paid_cents:
+          type: integer
+          minimum: 0
+        refunded_cents:
+          type: integer
+          minimum: 0
+        due_cents:
+          type: integer
+          minimum: 0
+        refund_due_cents:
+          type: integer
+          minimum: 0
+      required:
+        - id
+        - check_in
+        - check_out
+        - party_size
+        - total_cents
+        - deposit_cents
+        - currency
+        - room_id
+        - guest_id
+        - reference
+        - status
+        - expires_at
+        - arrived_at
+        - departed_at
+        - created_at
+        - room_name
+        - room_code
+        - guest_name
+        - paid_cents
+        - refunded_cents
+        - due_cents
+        - refund_due_cents
+      additionalProperties: false
+    BookingDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        check_in:
+          type: string
+          format: date
+        check_out:
+          type: string
+          format: date
+        party_size:
+          type: integer
+          minimum: 1
+          maximum: 24
+        total_cents:
+          type: integer
+          minimum: 0
+        deposit_cents:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          enum:
+            - USD
+        room_id:
+          type: string
+          format: uuid
+        guest_id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        status:
+          type: string
+          enum:
+            - held
+            - confirmed
+            - expired
+            - cancelled
+        expires_at:
+          type: string
+          format: date-time
+        arrived_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        departed_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        created_at:
+          type: string
+          format: date-time
+        room_name:
+          type: string
+        room_code:
+          type: string
+        guest_name:
+          type: string
+        paid_cents:
+          type: integer
+          minimum: 0
+        refunded_cents:
+          type: integer
+          minimum: 0
+        due_cents:
+          type: integer
+          minimum: 0
+        refund_due_cents:
+          type: integer
+          minimum: 0
+        nights:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+              amount_cents:
+                type: integer
+                minimum: 0
+            required:
+              - date
+              - amount_cents
+            additionalProperties: false
+        payments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Payment"
+      required:
+        - id
+        - check_in
+        - check_out
+        - party_size
+        - total_cents
+        - deposit_cents
+        - currency
+        - room_id
+        - guest_id
+        - reference
+        - status
+        - expires_at
+        - arrived_at
+        - departed_at
+        - created_at
+        - room_name
+        - room_code
+        - guest_name
+        - paid_cents
+        - refunded_cents
+        - due_cents
+        - refund_due_cents
+        - nights
+        - payments
+      additionalProperties: false
+    Refund:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        state:
+          type: string
+          enum:
+            - pending
+            - review
+            - succeeded
+        amount_cents:
+          type: integer
+          minimum: 0
+      required:
+        - id
+        - state
+        - amount_cents
+      additionalProperties: false
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        booking_id:
+          type: string
+          format: uuid
+        purpose:
+          type: string
+          enum:
+            - deposit
+            - balance
+        state:
+          type: string
+          enum:
+            - pending
+            - paid
+            - failed
+            - review
+        provider:
+          type: string
+          enum:
+            - simulator
+            - stripe_test
+        amount_cents:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          enum:
+            - USD
+        paid_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        created_at:
+          type: string
+          format: date-time
+        refund:
+          anyOf:
+            - type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                state:
+                  type: string
+                  enum:
+                    - pending
+                    - review
+                    - succeeded
+                amount_cents:
+                  type: integer
+                  minimum: 0
+                created_at:
+                  type: string
+                  format: date-time
+              required:
+                - id
+                - state
+                - amount_cents
+                - created_at
+              additionalProperties: false
+            - type: "null"
+      required:
+        - id
+        - booking_id
+        - purpose
+        - state
+        - provider
+        - amount_cents
+        - currency
+        - paid_at
+        - created_at
+        - refund
+      additionalProperties: false
+    PaymentResult:
+      type: object
+      properties:
+        payment:
+          $ref: "#/components/schemas/Payment"
+        checkout_url:
+          type: string
+          format: uri
+          description: Only returned when a Stripe test Checkout Session has been created.
+      required:
+        - payment
+      additionalProperties: false
+    LedgerEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        booking_id:
+          type: string
+          format: uuid
+        purpose:
+          type: string
+          enum:
+            - deposit
+            - balance
+        state:
+          type: string
+          enum:
+            - pending
+            - paid
+            - failed
+            - review
+        provider:
+          type: string
+          enum:
+            - simulator
+            - stripe_test
+        amount_cents:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          enum:
+            - USD
+        paid_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        created_at:
+          type: string
+          format: date-time
+        refund:
+          anyOf:
+            - type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                state:
+                  type: string
+                  enum:
+                    - pending
+                    - review
+                    - succeeded
+                amount_cents:
+                  type: integer
+                  minimum: 0
+                created_at:
+                  type: string
+                  format: date-time
+              required:
+                - id
+                - state
+                - amount_cents
+                - created_at
+              additionalProperties: false
+            - type: "null"
+        reference:
+          type: string
+        guest_name:
+          type: string
+        booking_status:
+          type: string
+          enum:
+            - held
+            - confirmed
+            - expired
+            - cancelled
+      required:
+        - id
+        - booking_id
+        - purpose
+        - state
+        - provider
+        - amount_cents
+        - currency
+        - paid_at
+        - created_at
+        - refund
+        - reference
+        - guest_name
+        - booking_status
+      additionalProperties: false
+    Activity:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        action:
+          type: string
+        reference:
+          anyOf:
+            - type: string
+            - type: "null"
+        created_at:
+          type: string
+          format: date-time
+        by:
+          type: string
+      required:
+        - id
+        - action
+        - reference
+        - created_at
+        - by
+      additionalProperties: false
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            request_id:
+              type: string
+          required:
+            - code
+          additionalProperties: false
+      required:
+        - error
+      additionalProperties: false
+    Empty:
+      type: object
+      properties: {}
+      additionalProperties: false
+  responses:
+    Problem:
+      description: Domain error. Common codes are sign_in_required (401), manager_required or invalid_csrf
+        (403), not_found (404), key_reused, rate_changed or room_unavailable (409), invalid_stay (422)
+        and provider_unavailable (503).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
