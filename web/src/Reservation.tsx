@@ -68,8 +68,11 @@ function Receipt({ id, back }: { id: string; back: () => void }) {
         signal,
       ),
     staleTime: 0,
+    gcTime: 0,
   })
-  const b = query.data?.receipt.booking
+  // A receipt can be printed. Never expose a stale balance, even during
+  // the first frame of a refetch or after a provider/network failure.
+  const b = query.isFetching || query.isError ? undefined : query.data?.receipt.booking
   return (
     <div className="drawer-content stack">
       <div className="between no-print">
@@ -83,6 +86,7 @@ function Receipt({ id, back }: { id: string; back: () => void }) {
         </button>
       </div>
       <ErrorNotice error={query.error} t={t} />
+      {query.isFetching && <p role="status">{t('Updating receipt…', 'Actualizando comprobante…')}</p>}
       {b && (
         <article className="receipt stack">
           <div className="between">

@@ -95,13 +95,35 @@ test('new guest, live quote, hold, deposit, cancellation, refund and receipt', a
   await button(page, 'Simulate $75.60').click()
   await expect(dialog.locator('.badge')).toHaveText('Confirmed')
   await expect(dialog.locator('.amount')).toContainText('$176.40')
+  await button(page, 'View receipt').click()
+  await expect(dialog.locator('.receipt .amount')).toContainText('$176.40')
+  await button(page, 'Booking').click()
   await button(page, 'Cancel booking').click()
   await dialog.locator('.confirm-action .danger').click()
   await expect(dialog.locator('.badge')).toHaveText('Cancelled')
   await button(page, 'Refund payment').click()
   await button(page, 'Refund $75.60').click()
   await expect(dialog.locator('.payment-detail')).toContainText('Refunded')
+  let resume: () => void = () => {}
+  const pending = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route(
+    '**/receipt',
+    async (route) => {
+      await pending
+      await route.continue()
+    },
+    { times: 1 },
+  )
   await button(page, 'View receipt').click()
+  try {
+    await expect(dialog.getByText('Updating receipt…')).toBeVisible()
+    await expect(dialog.locator('.receipt')).toHaveCount(0)
+    await expect(button(page, 'Print / PDF')).toBeDisabled()
+  } finally {
+    resume()
+  }
   await expect(dialog.locator('.receipt')).toContainText('DEMO')
   await expect(dialog.locator('.receipt .amount')).toContainText('$0.00')
   await page.keyboard.press('Escape')
