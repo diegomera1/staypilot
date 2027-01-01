@@ -1,0 +1,53 @@
+name: StayPilot checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  application:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - "127.0.0.1:5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPORT: 5432
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: '3.4.13'
+          working-directory: api
+          bundler-cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: npm ci --ignore-scripts
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Replay migrations on the disposable test service
+        working-directory: api
+        run: |
+          bin/rails db:create db:migrate
+          bin/rails db:rollback STEP=3
+          bin/rails db:migrate
+          git diff --exit-code -- db/schema.rb
+      - run: bin/check
+      - name: Build and smoke-test the isolated stack
+        run: |
+          trap 'bin/demo stop' EXIT
+          bin/demo
+          curl -fsS http://127.0.0.1:6211/up -o /dev/null
+          curl -fsS http://127.0.0.1:6211/api/v1/session | grep -q '"simulator"'

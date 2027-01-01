@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+unset DATABASE_URL STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET STAYPILOT_BROWSER_TESTS
+export RAILS_ENV=test DEMO_MODE=1 BILLING_MODE=simulator
+(
+  cd api
+  bundle check
+  bin/rails db:prepare
+  bin/rails zeitwerk:check
+  bundle exec rubocop
+  bundle exec brakeman -q --no-pager
+  bin/rails test
+)
+(
+  cd web
+  npm run lint
+  npm test
+  npm run e2e
+)
