@@ -169,7 +169,7 @@ function DayList({ title, items, mode }: { title: string; items: Booking[]; mode
 }
 
 export function Calendar() {
-  const { lang, rooms, t, viewDate, setDate, bookings, today } = useWorkspace()
+  const { lang, rooms, t, viewDate, setDate, bookings, today, holds } = useWorkspace()
   const [days, setDays] = useState(7)
   const [filter, setFilter] = useState<Kind | 'all'>('all')
   const active = bookings.filter((b) => b.status === 'confirmed')
@@ -180,7 +180,6 @@ export function Calendar() {
   const ratio = total ? Math.round((occupied / total) * 100) : 0
   const arrivals = active.filter((b) => b.check_in === today)
   const departures = active.filter((b) => b.check_out === today)
-  const holds = bookings.filter((b) => b.status === 'held')
   const end = shift(viewDate, days - 1)
   const prev = shift(viewDate, -days)
   const next = shift(viewDate, days)
@@ -206,8 +205,8 @@ export function Calendar() {
     },
     {
       label: t('Active holds', 'Retenciones activas'),
-      number: holds.length,
-      hint: `${usd(holds.reduce((sum, h) => sum + h.deposit_cents, 0))} ${t('due', 'por cobrar')}`,
+      number: holds.count,
+      hint: `${usd(holds.amount_cents)} ${t('due', 'por cobrar')}`,
       icon: <Clock3 />,
     },
   ]

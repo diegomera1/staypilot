@@ -7,7 +7,11 @@ module Api
         raise DomainError, "invalid_window" unless (1..366).include?((to - from).to_i)
 
         bookings = scope.overlapping(from, to).order(:check_in, :reference)
-        render json: { bookings: bookings.map(&:snapshot), today: property.today, now: Time.current }
+        # The hold indicator belongs to the property, not to the selected
+        # calendar window. A booking made far ahead still needs a deposit.
+        outstanding = property.bookings.where(status: "held").where("expires_at > ?", Time.current).pluck(:deposit_cents)
+        render json: { bookings: bookings.map(&:snapshot), today: property.today, now: Time.current,
+          holds: { count: outstanding.size, amount_cents: outstanding.sum } }
       end
 
       def show

@@ -14,6 +14,8 @@ export interface Workspace {
   rooms: Room[]
   guests: Guest[]
   bookings: Booking[]
+  holds: { count: number; amount_cents: number }
+  notice: string
   today: string
   viewDate: string
   setDate: (v: string) => void
@@ -37,7 +39,7 @@ export function Drawer({
   children: ReactNode
   locked?: boolean
 }) {
-  const { t, open } = useWorkspace()
+  const { t, open, notice } = useWorkspace()
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   useEffect(() => {
@@ -76,6 +78,11 @@ export function Drawer({
           <X />
         </button>
       </div>
+      {notice && (
+        <p className="drawer-success no-print" role="status">
+          {notice}
+        </p>
+      )}
       {children}
     </dialog>
   )

@@ -197,7 +197,10 @@ function Workspace({
   const range = useQuery({
     queryKey: ['bookings', actor.id, from, to],
     queryFn: ({ signal }) =>
-      read<{ bookings: Booking[]; today: string }>(`bookings?from=${from}&to=${to}`, signal),
+      read<{ bookings: Booking[]; today: string; holds: { count: number; amount_cents: number } }>(
+        `bookings?from=${from}&to=${to}`,
+        signal,
+      ),
     refetchInterval: 20000,
   })
   const today = range.data?.today ?? property.today
@@ -275,6 +278,8 @@ function Workspace({
         rooms: rooms.data?.rooms ?? [],
         guests: guests.data?.guests ?? [],
         bookings: [...bookings, ...now],
+        holds: range.data?.holds ?? { count: 0, amount_cents: 0 },
+        notice,
         today,
         viewDate,
         setDate,

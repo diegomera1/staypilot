@@ -1,3 +1,10 @@
+.drawer-success {
+  font-weight: 650;
+  font-size: 13px;
+  background: #eaf5ed;
+  color: var(--forest);
+  padding: 12px 25px;
+}
 .records {
   overflow: hidden;
 }

@@ -3,6 +3,14 @@ require "test_helper"
 class DeskTest < ActionDispatch::IntegrationTest
   API = "/api/v1"
 
+  test "the hold count covers the whole property even outside the selected window" do
+    auth = auth_as(@desk)
+    hold(from: @property.today + 300)
+    auth.first.get "#{API}/bookings", params: { from: @property.today, to: @property.today + 7 }
+    assert_empty auth.first.response.parsed_body["bookings"]
+    assert_equal({ "count" => 1, "amount_cents" => 4500 }, auth.first.response.parsed_body.fetch("holds"))
+  end
+
   def auth_as(actor)
     client = open_session
     client.get "#{API}/session"
