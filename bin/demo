@@ -1,0 +1,25 @@
+#!/bin/sh
+# This command never publishes images, deletes volumes or changes Docker contexts.
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .local
+settings=.local/demo.env
+if [ ! -f "$settings" ]; then
+  password=$(openssl rand -hex 24)
+  signing=$(openssl rand -hex 64)
+  (set -C; printf 'DB_PASSWORD=%s\nSECRET_KEY_BASE=%s\n' "$password" "$signing" > "$settings")
+fi
+unset DB_PASSWORD SECRET_KEY_BASE
+compose() { docker compose --env-file "$settings" "$@"; }
+case "${1:-start}" in
+  start)
+    compose up --build --wait --wait-timeout 180
+    printf 'StayPilot is ready at http://127.0.0.1:%s\n' "${DEMO_PORT:-6211}"
+    ;;
+  stop) compose down ;;
+  status) compose ps ;;
+  logs) compose logs --tail=60 app ;;
+  expire) compose exec -T app bin/rails bookings:expire ;;
+  *) echo "Usage: bin/demo [start|stop|status|logs|expire]" >&2; exit 2 ;;
+esac

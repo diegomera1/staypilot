@@ -1,0 +1,40 @@
+name: staypilot-local
+services:
+  db:
+    image: postgres:18.7-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
+    environment:
+      POSTGRES_DB: staypilot
+      POSTGRES_USER: staypilot
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run bin/demo to generate local settings}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U staypilot -d staypilot"]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+    volumes:
+      - stays:/var/lib/postgresql
+
+  app:
+    build: .
+    environment:
+      PGHOST: db
+      PGUSER: staypilot
+      PGPASSWORD: ${DB_PASSWORD:?local password required}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?run bin/demo}
+      APP_ORIGIN: http://127.0.0.1:${DEMO_PORT:-6211}
+      DEMO_MODE: "1"
+      BILLING_MODE: simulator
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-6211}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "ruby", "-rnet/http", "-e", "exit(Net::HTTP.get_response(URI('http://127.0.0.1:3000/up')).code == '200' ? 0 : 1)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+volumes:
+  stays:
