@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+unset DATABASE_URL STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET
+export RAILS_ENV=test STAYPILOT_BROWSER_TESTS=1 DEMO_MODE=1 BILLING_MODE=simulator
+export BIND_ADDRESS=127.0.0.1 PORT=6411
+bin/rails db:prepare
+bin/rails runner test/reset_browser_database.rb
+exec bundle exec puma -C config/puma.rb

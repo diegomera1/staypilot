@@ -13,7 +13,7 @@ development:
 
 test:
   <<: *default
-  database: staypilot_test
+  database: <%= ENV["STAYPILOT_BROWSER_TESTS"] == "1" ? "staypilot_browser_test" : "staypilot_test" %>
 
 production:
   <<: *default
