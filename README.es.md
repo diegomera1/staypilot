@@ -2,6 +2,8 @@
 
 **En desarrollo** · Demo local verificada · [English](README.md)
 
+[Ver la demo local · 53 s](docs/demo.mp4) · [Subtítulos en español](docs/demo.es.vtt) · [English captions](docs/demo.en.vtt)
+
 Recepción para hoteles pequeños y campings. Dos personas pueden consultar la misma habitación libre al mismo tiempo. PostgreSQL decide qué reserva se guarda incluso cuando ambas solicitudes llegan juntas.
 
 ![Calendario de la operación local](docs/images/calendar.png)

@@ -2,6 +2,8 @@
 
 **In development** · Local demo verified · [Español](README.es.md)
 
+[Watch the local demo · 53 s](docs/demo.mp4) · [English captions](docs/demo.en.vtt) · [Subtítulos en español](docs/demo.es.vtt)
+
 StayPilot is a front desk for small hotels and campsites. The hard case is two people trying to reserve the same room while payments, cancellations and retries arrive out of order.
 
 ![A seven-night schedule for rooms, cabins and campsites](docs/images/calendar.png)

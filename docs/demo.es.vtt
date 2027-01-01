@@ -1,0 +1,41 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.700
+La recepción gestiona habitaciones, cabañas y zonas de acampada. Todos los datos son sintéticos.
+
+00:00:03.700 --> 00:00:06.780
+Selecciona una noche libre del calendario para iniciar una reserva.
+
+00:00:06.780 --> 00:00:10.560
+El servidor calcula el precio de cada noche y un depósito del 30 % en centavos.
+
+00:00:10.560 --> 00:00:14.340
+Un bloqueo temporal mantiene la habitación disponible para esta reserva.
+
+00:00:14.340 --> 00:00:17.800
+Solo está activo el simulador local. No se usan tarjetas ni cuentas reales.
+
+00:00:17.800 --> 00:00:21.500
+Al confirmar la reserva se actualiza el saldo pendiente.
+
+00:00:21.500 --> 00:00:26.160
+El comprobante permite revisar las noches, los pagos y el saldo.
+
+00:00:26.160 --> 00:00:32.120
+Cancelar libera la habitación. La devolución requiere otra acción.
+
+00:00:32.120 --> 00:00:37.680
+La gerencia puede revisar y devolver el depósito una sola vez.
+
+00:00:37.680 --> 00:00:42.240
+El registro de pagos incluye el reembolso y el comprobante queda en cero.
+
+00:00:42.240 --> 00:00:46.020
+El historial del alojamiento conserva el orden de las operaciones.
+
+00:00:46.020 --> 00:00:48.980
+Cambia a la cuenta de recepción de otro alojamiento para probar el aislamiento.
+
+00:00:48.980 --> 00:00:53.240
+El segundo alojamiento tiene su propio calendario. Recepción no puede hacer reembolsos.
+

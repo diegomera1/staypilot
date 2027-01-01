@@ -1,0 +1,41 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.700
+A front desk for rooms, cabins and campsites. All records in this demo are synthetic.
+
+00:00:03.700 --> 00:00:06.780
+Start a reservation directly from an available night on the calendar.
+
+00:00:06.780 --> 00:00:10.560
+The server prices each night and calculates a 30% deposit in cents.
+
+00:00:10.560 --> 00:00:14.340
+A temporary hold protects the room while the guest decides.
+
+00:00:14.340 --> 00:00:17.800
+Only the local payment simulator is active. No card or live account is involved.
+
+00:00:17.800 --> 00:00:21.500
+The booking is confirmed and the remaining balance is updated.
+
+00:00:21.500 --> 00:00:26.160
+Open the booking receipt to review nights, payments and the balance.
+
+00:00:26.160 --> 00:00:32.120
+A cancellation releases the room. It does not silently move money.
+
+00:00:32.120 --> 00:00:37.680
+A manager can review and refund the captured deposit exactly once.
+
+00:00:37.680 --> 00:00:42.240
+The ledger records the refund and the receipt reconciles to zero.
+
+00:00:42.240 --> 00:00:46.020
+Managers can trace the sequence of changes in the property activity log.
+
+00:00:46.020 --> 00:00:48.980
+Switch to a front desk account at another property to verify isolation.
+
+00:00:48.980 --> 00:00:53.240
+The second property has its own calendar. Manager actions are unavailable.
+
