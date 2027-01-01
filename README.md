@@ -28,6 +28,14 @@ Open [127.0.0.1:6211](http://127.0.0.1:6211). Use `DEMO_PORT=6412 bin/demo` if t
 
 `bin/demo status` checks the containers. `bin/demo expire` expires old holds and sessions. `bin/demo stop` stops the local stack and preserves the database volume. Keep the generated, ignored `.local/demo.env` alongside that volume. Do not commit it.
 
+## Engineering walkthrough
+
+![One room, two requests](docs/decision.en.svg)
+
+Try to reserve the same unit in two sessions. The availability query is advisory. PostgreSQL enforces the half-open date range in the transaction that writes the booking. The losing request receives a conflict and can refresh its calendar.
+
+[Reproduce the checks](docs/evidence.md) · [Study guide](docs/study.md) · [AI assistance](docs/AI-ASSISTANCE.md)
+
 ## Architecture
 
 ```mermaid

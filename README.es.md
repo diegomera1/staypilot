@@ -18,6 +18,14 @@ Desde la raíz, con Docker, Compose y OpenSSL, ejecuta `bin/demo`. Abre [127.0.0
 4. Cambia a recepción y luego al segundo alojamiento. Comprueba los permisos, el calendario y los datos visibles.
 5. Para cerrar usa `bin/demo stop`. Se conserva el volumen. El archivo privado `.local/demo.env` contiene las claves locales generadas y debe quedar fuera de Git.
 
+## Recorrido técnico
+
+![Una habitación, dos solicitudes](docs/decision.es.svg)
+
+Intenta reservar la misma habitación en dos sesiones. La consulta de disponibilidad es orientativa. PostgreSQL comprueba el intervalo de fechas en la transacción que guarda la reserva. La solicitud descartada recibe un conflicto y puede actualizar el calendario.
+
+[Pruebas y resultados](docs/evidence.md) · [Guía de estudio](docs/study.md) · [Asistencia de IA](docs/AI-ASSISTANCE.md)
+
 ## Arquitectura y pruebas
 
 React y TypeScript llaman a una API Rails del mismo origen. El servidor valida sesión, propiedad y rol. PostgreSQL protege el intervalo de fechas y la consistencia entre huéspedes, unidades y cobros. Las tarifas de cada noche se guardan como centavos enteros. La hora del alojamiento determina el día local.

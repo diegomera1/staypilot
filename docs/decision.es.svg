@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 494" width="1120" height="494" role="img" aria-labelledby="caption detail" xml:lang="es">
+<title id="caption">StayPilot · Una habitación, dos solicitudes</title>
+<desc id="detail">Intenta reservar la misma habitación en dos sesiones. La consulta de disponibilidad es orientativa. PostgreSQL comprueba el intervalo de fechas en la transacción que guarda la reserva. La solicitud descartada recibe un conflicto y puede actualizar el calendario.</desc>
+<rect width="1120" height="494" rx="24" fill="#faf9f4"/>
+<circle cx="49" cy="45" r="5.5" fill="#db5829"/>
+<text x="66" y="51" fill="#133d34" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="16" text-anchor="start" letter-spacing="1.4" data-limit="390">STAYPILOT</text>
+<text x="1080" y="51" fill="#3e6056" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="15" text-anchor="end" letter-spacing="1.4" data-limit="350">ARQUITECTURA    /    01</text>
+<path d="M40 75H1080" stroke="#C6D7CF" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="40" y="132" fill="#133d34" font-family="Georgia,serif" font-weight="500" font-size="42" text-anchor="start" letter-spacing="-0.9" data-limit="875">Una habitación, dos solicitudes</text>
+<rect x="936" y="96" width="100" height="13" rx="4" fill="#923C20"/>
+<rect x="997" y="118" width="80" height="13" rx="4" fill="#e27847"/>
+<path d="M997 89v52M1036 89v52" stroke="#133d34" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="174" width="227" height="128" rx="14" fill="#133d34"/>
+<text x="57" y="203" fill="#eac392" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="15" text-anchor="start" letter-spacing="1" data-limit="60">01</text>
+<text x="57" y="243" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="21" text-anchor="start" letter-spacing="-0.28" data-limit="195">Dos operadores</text>
+<text x="57" y="274" fill="#e3efe5" font-family="Arial,Helvetica,sans-serif" font-weight="400" font-size="17.7" text-anchor="start" letter-spacing="0" data-limit="195">Mismas fechas</text>
+<path d="M277 238h23m-8-8 8 8-8 8" stroke="#923C20" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="311" y="174" width="227" height="128" rx="14" fill="#e6eee8"/>
+<text x="328" y="203" fill="#923C20" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="15" text-anchor="start" letter-spacing="1" data-limit="60">02</text>
+<text x="328" y="243" fill="#133d34" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="21" text-anchor="start" letter-spacing="-0.28" data-limit="195">Rails</text>
+<text x="328" y="274" fill="#3e6056" font-family="Arial,Helvetica,sans-serif" font-weight="400" font-size="17.7" text-anchor="start" letter-spacing="0" data-limit="195">Validar la tarifa</text>
+<path d="M548 238h23m-8-8 8 8-8 8" stroke="#923C20" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="582" y="174" width="227" height="128" rx="14" fill="#e6eee8"/>
+<text x="599" y="203" fill="#923C20" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="15" text-anchor="start" letter-spacing="1" data-limit="60">03</text>
+<text x="599" y="243" fill="#133d34" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="21" text-anchor="start" letter-spacing="-0.28" data-limit="195">PostgreSQL</text>
+<text x="599" y="274" fill="#3e6056" font-family="Arial,Helvetica,sans-serif" font-weight="400" font-size="17.7" text-anchor="start" letter-spacing="0" data-limit="195">Excluir solapes</text>
+<path d="M819 238h23m-8-8 8 8-8 8" stroke="#923C20" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="853" y="174" width="227" height="128" rx="14" fill="#e6eee8"/>
+<text x="870" y="203" fill="#923C20" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="15" text-anchor="start" letter-spacing="1" data-limit="60">04</text>
+<text x="870" y="243" fill="#133d34" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="21" text-anchor="start" letter-spacing="-0.28" data-limit="195">Calendario</text>
+<text x="870" y="274" fill="#3e6056" font-family="Arial,Helvetica,sans-serif" font-weight="400" font-size="17.7" text-anchor="start" letter-spacing="0" data-limit="195">Actualizar la vista</text>
+<path d="M40 337H1080" stroke="#c4d4ca" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="40" y="377" fill="#3e6056" font-family="Arial,Helvetica,sans-serif" font-weight="600" font-size="15" text-anchor="start" letter-spacing="1" data-limit="201">PRUEBA LOCAL</text>
+<text x="40" y="413" fill="#923C20" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="25" text-anchor="start" letter-spacing="0" data-limit="234">201 Creada</text>
+<text x="287" y="413" fill="#923C20" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="25" text-anchor="start" letter-spacing="0" data-limit="249">409 Conflicto</text>
+<text x="1080" y="410" fill="#3e6056" font-family="Arial,Helvetica,sans-serif" font-weight="500" font-size="14.8" text-anchor="end" letter-spacing="1.4" data-limit="380">DATOS SINTÉTICOS</text>
+<text x="40" y="458" fill="#133d34" font-family="Arial,Helvetica,sans-serif" font-weight="400" font-size="19.5" text-anchor="start" letter-spacing="0" data-limit="1037">Solo se guarda una reserva. El día de salida admite otra entrada.</text>
+</svg>
